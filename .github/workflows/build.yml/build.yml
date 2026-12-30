@@ -1,0 +1,38 @@
+
+name: Build TASKY APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract TASKY project
+        run: unzip -o tasky.zip -d source
+
+      - name: Build APK
+        run: |
+          PROJECT_DIR=$(dirname "$(find source -name gradlew -type f | head -n 1)")
+          chmod +x "$PROJECT_DIR/gradlew"
+          cd "$PROJECT_DIR"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TASKY-APK
+          path: source/**/build/outputs/apk/debug/*.apk
